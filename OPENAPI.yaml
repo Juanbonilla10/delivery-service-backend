@@ -1,0 +1,215 @@
+openapi: 3.0.3
+info:
+  title: Delivery Service API
+  description: API para gestión de pedidos y tracking de domiciliarios
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:8080
+
+paths:
+
+  /api/orders:
+    post:
+      summary: Crear un pedido
+      operationId: createOrder
+      tags:
+        - Orders
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderRequestDTO'
+      responses:
+        '201':
+          description: Pedido creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderResponseDTO'
+
+  /api/deliveries/{deliveryId}/claim:
+    post:
+      summary: Reclamar un delivery
+      operationId: claimDelivery
+      tags:
+        - Deliveries
+      parameters:
+        - name: deliveryId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClaimDeliveryRequestDTO'
+      responses:
+        '200':
+          description: Delivery reclamado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeliveryResponseDTO'
+
+  /api/deliveries/{deliveryId}/pickup:
+    post:
+      summary: Marcar delivery como recogido
+      operationId: pickupDelivery
+      tags:
+        - Deliveries
+      parameters:
+        - name: deliveryId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Pedido recogido
+
+  /api/deliveries/{deliveryId}/complete:
+    post:
+      summary: Completar delivery
+      operationId: completeDelivery
+      tags:
+        - Deliveries
+      parameters:
+        - name: deliveryId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Pedido completado
+
+  /api/deliveries/{deliveryId}/cancel:
+    post:
+      summary: Cancelar delivery
+      operationId: cancelDelivery
+      tags:
+        - Deliveries
+      parameters:
+        - name: deliveryId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Pedido cancelado
+
+  /api/deliveries/available:
+    get:
+      summary: Obtener deliveries disponibles
+      operationId: getAvailableDeliveries
+      tags:
+        - Deliveries
+      responses:
+        '200':
+          description: Lista de deliveries disponibles
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AvailableDeliveryResponse'
+
+  /api/drivers/location:
+    post:
+      summary: Actualizar ubicación del driver
+      operationId: updateDriverLocation
+      tags:
+        - Drivers
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DriverLocationRequest'
+      responses:
+        '200':
+          description: Ubicación actualizada
+
+components:
+
+  schemas:
+
+    OrderRequestDTO:
+      type: object
+      properties:
+        customerName:
+          type: string
+        address:
+          type: string
+        latitude:
+          type: number
+          format: double
+        longitude:
+          type: number
+          format: double
+
+    OrderResponseDTO:
+      type: object
+      properties:
+        orderId:
+          type: string
+        status:
+          type: string
+
+    ClaimDeliveryRequestDTO:
+      type: object
+      properties:
+        driverId:
+          type: string
+
+    DeliveryResponseDTO:
+      type: object
+      properties:
+        deliveryId:
+          type: string
+        driverId:
+          type: string
+        status:
+          type: string
+
+    AvailableDeliveryResponse:
+      type: object
+      properties:
+        deliveryId:
+          type: string
+        customerName:
+          type: string
+        address:
+          type: string
+
+    DriverLocationRequest:
+      type: object
+      properties:
+        driverId:
+          type: string
+        latitude:
+          type: number
+          format: double
+        longitude:
+          type: number
+          format: double
+
+    DriverLocationResponse:
+      type: object
+      properties:
+        driverId:
+          type: string
+        latitude:
+          type: number
+        longitude:
+          type: number
+        deliveryId:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
