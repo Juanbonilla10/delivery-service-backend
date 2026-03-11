@@ -1,0 +1,16 @@
+package com.abax.delivery.dto.request;
+
+import lombok.Data;
+import java.math.BigDecimal;
+
+@Data
+public class OrderItemRequestDTO {
+
+    private String productId;
+    private String productName;
+    private Integer quantity;
+    private BigDecimal price;
+    private BigDecimal subtotal;
+    private String notes;
+
+}
